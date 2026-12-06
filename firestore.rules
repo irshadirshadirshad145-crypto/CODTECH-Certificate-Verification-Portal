@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidCertId(id) {
+      return id is string &&
+        id.size() >= 3 &&
+        id.size() <= 32 &&
+        id.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    // Public single-record certificate lookup by exact Certificate ID only.
+    // Bulk listing and all client-side writes are permanently denied.
+    match /certificates/{certificateId} {
+      allow get: if isValidCertId(certificateId);
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

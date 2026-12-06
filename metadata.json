@@ -1,0 +1,6 @@
+{
+  "name": "CODTECH Certificate Verification Portal",
+  "description": "Professional QR-code-based Certificate Verification Portal for CODTECH IT SOLUTIONS PRIVATE LIMITED with unique Certificate IDs, instant record lookup, PNG QR generation, and secure administrator management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
