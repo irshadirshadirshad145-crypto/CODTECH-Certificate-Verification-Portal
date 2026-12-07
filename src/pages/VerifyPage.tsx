@@ -24,7 +24,7 @@ import {
 import { OFFICIAL_COMPANY_NAME } from '../types/certificate';
 
 export function VerifyPage() {
-  const { certificateId: routeParam = 'CT68242' } = useParams<{ certificateId: string }>();
+  const { certificateId: routeParam = 'CT68261' } = useParams<{ certificateId: string }>();
 
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<VerificationLookupResult | null>(null);
@@ -37,7 +37,7 @@ export function VerifyPage() {
   }, []);
 
   useEffect(() => {
-    const decoded = decodeURIComponent(routeParam || 'CT68242');
+    const decoded = decodeURIComponent(routeParam || 'CT68261');
     void runVerification(decoded);
   }, [routeParam, runVerification]);
 
@@ -386,7 +386,7 @@ export function VerifyPage() {
               <div className="mt-6">
                 <button
                   type="button"
-                  onClick={() => void runVerification(decodeURIComponent(routeParam || 'CT68242'))}
+                  onClick={() => void runVerification(decodeURIComponent(routeParam || 'CT68261'))}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" aria-hidden="true" />

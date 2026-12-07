@@ -13,8 +13,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/verify/:certificateId" element={<VerifyPage />} />
-          <Route path="/" element={<Navigate to="/verify/CT68242" replace />} />
-          <Route path="*" element={<Navigate to="/verify/CT68242" replace />} />
+          <Route path="/" element={<Navigate to="/verify/CT68261" replace />} />
+          <Route path="*" element={<Navigate to="/verify/CT68261" replace />} />
         </Routes>
       </BrowserRouter>
     </ErrorBoundary>
