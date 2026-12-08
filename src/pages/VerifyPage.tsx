@@ -7,27 +7,35 @@ import {
   CheckCircle2,
   Clock,
   RefreshCw,
+  Search,
   ServerOff,
   ShieldAlert,
   ShieldCheck,
   User,
   XCircle,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { QrCodeCard } from '../components/QrCodeCard';
 import { VerificationFooter } from '../components/VerificationFooter';
 import {
   fetchCertificateById,
   type VerificationLookupResult,
 } from '../services/certificateService';
-import { OFFICIAL_COMPANY_NAME } from '../types/certificate';
+import {
+  isValidCertificateIdFormat,
+  normalizeCertificateId,
+  OFFICIAL_COMPANY_NAME,
+} from '../types/certificate';
 
 export function VerifyPage() {
   const { certificateId: routeParam = 'CT68261' } = useParams<{ certificateId: string }>();
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<VerificationLookupResult | null>(null);
+  const [searchId, setSearchId] = useState('');
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   const runVerification = useCallback(async (id: string) => {
     setLoading(true);
@@ -38,8 +46,25 @@ export function VerifyPage() {
 
   useEffect(() => {
     const decoded = decodeURIComponent(routeParam || 'CT68261');
+    setSearchId(normalizeCertificateId(decoded));
+    setSearchError(null);
     void runVerification(decoded);
   }, [routeParam, runVerification]);
+
+  const handleLookupSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const normalized = normalizeCertificateId(searchId);
+    if (!isValidCertificateIdFormat(normalized)) {
+      setSearchError('Enter a valid ID (3–32 letters or numbers, e.g. CT68248).');
+      return;
+    }
+    setSearchError(null);
+    if (normalized === normalizeCertificateId(decodeURIComponent(routeParam || ''))) {
+      void runVerification(normalized);
+      return;
+    }
+    navigate(`/verify/${encodeURIComponent(normalized)}`);
+  };
 
   const isStrictlyVerified =
     result?.status === 'found' &&
@@ -52,18 +77,61 @@ export function VerifyPage() {
   const isPending =
     result?.status === 'found' && !isStrictlyVerified && !isRevoked;
 
+  const recordIdLabel =
+    result?.status === 'found' ? result.record.idLabel || 'Certificate ID' : 'Certificate ID';
+  const isInternIdRecord = recordIdLabel === 'Intern ID';
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      {/* Minimal Single-Page Brand Header (No extra pages or login links) */}
+      {/* Minimal Single-Page Brand Header with Inline Lookup */}
       <header className="border-b border-slate-200 bg-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-center">
-          <div className="inline-flex items-center gap-2.5 text-slate-900 font-bold text-sm sm:text-base tracking-tight whitespace-nowrap">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2.5 text-slate-900 font-bold text-sm sm:text-base tracking-tight whitespace-nowrap shrink-0">
             <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#4F46E5] via-[#6D28D9] to-[#2563EB] flex items-center justify-center text-white shrink-0">
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             </span>
             <span>{OFFICIAL_COMPANY_NAME}</span>
           </div>
+
+          <form
+            onSubmit={handleLookupSubmit}
+            className="w-full sm:w-auto flex items-center gap-2"
+            noValidate
+          >
+            <div className="relative flex-1 sm:w-44">
+              <Search
+                className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                aria-label="Search by Certificate or Intern ID"
+                value={searchId}
+                onChange={(e) => {
+                  setSearchId(e.target.value.toUpperCase());
+                  if (searchError) setSearchError(null);
+                }}
+                placeholder="Enter ID (e.g. CT68248)"
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full h-9 pl-8 pr-2.5 font-mono text-xs font-semibold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white"
+              />
+            </div>
+            <button
+              type="submit"
+              className="h-9 px-3.5 text-xs font-semibold text-white bg-gradient-to-r from-[#4F46E5] to-[#2563EB] hover:opacity-95 rounded-lg transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Verify
+            </button>
+          </form>
         </div>
+        {searchError && (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 pb-2.5">
+            <p role="alert" className="text-xs text-red-600 font-medium text-right">
+              {searchError}
+            </p>
+          </div>
+        )}
       </header>
 
       <main className="flex-1 py-10 sm:py-14">
@@ -109,13 +177,13 @@ export function VerifyPage() {
                 </div>
               </section>
 
-              {/* 2. Certificate ID Gradient Card */}
+              {/* 2. Identifier Gradient Card (Accurately displays Intern ID vs Certificate ID) */}
               <section
-                aria-label="Certificate ID"
+                aria-label={recordIdLabel}
                 className="rounded-2xl bg-gradient-to-r from-[#4F46E5] via-[#6D28D9] to-[#2563EB] px-6 py-9 sm:py-10 text-center text-white shadow-lg shadow-indigo-900/10"
               >
                 <p className="text-sm font-medium text-indigo-100 tracking-wide">
-                  Certificate ID
+                  {recordIdLabel}
                 </p>
                 <p className="mt-2 font-mono text-3xl sm:text-5xl font-bold tracking-wider tabular-nums">
                   {result.record.certificateId}
@@ -137,13 +205,15 @@ export function VerifyPage() {
                 <div className="bg-white border border-slate-200 rounded-2xl p-6">
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <dt className="text-xs font-medium text-slate-500">Student Name</dt>
+                      <dt className="text-xs font-medium text-slate-500">
+                        {isInternIdRecord ? 'Intern Name' : 'Student Name'}
+                      </dt>
                       <dd className="mt-1.5 text-lg font-bold text-slate-900">
                         {result.record.studentName}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-medium text-slate-500">Certificate ID</dt>
+                      <dt className="text-xs font-medium text-slate-500">{recordIdLabel}</dt>
                       <dd className="mt-1.5 font-mono text-lg font-bold text-indigo-700 tabular-nums">
                         {result.record.certificateId}
                       </dd>
@@ -162,6 +232,15 @@ export function VerifyPage() {
                       </dd>
                     </div>
                   </dl>
+
+                  {result.record.remarks && (
+                    <div className="mt-5 pt-4 border-t border-slate-100">
+                      <p className="text-xs font-medium text-slate-500">Remarks</p>
+                      <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
+                        {result.record.remarks}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -255,6 +334,7 @@ export function VerifyPage() {
                 <QrCodeCard
                   certificateId={result.record.certificateId}
                   studentName={result.record.studentName}
+                  idLabel={recordIdLabel}
                 />
               </section>
             </div>
@@ -279,7 +359,7 @@ export function VerifyPage() {
               </section>
 
               <section className="rounded-2xl bg-slate-900 px-6 py-8 text-center text-white">
-                <p className="text-sm font-medium text-slate-400">Revoked Certificate ID</p>
+                <p className="text-sm font-medium text-slate-400">Revoked {recordIdLabel}</p>
                 <p className="mt-2 font-mono text-3xl sm:text-4xl font-bold tracking-wider tabular-nums line-through decoration-red-400/80">
                   {result.record.certificateId}
                 </p>
@@ -299,7 +379,9 @@ export function VerifyPage() {
 
                 <dl className="pt-4 border-t border-red-200/80 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <dt className="text-xs font-medium text-red-700">Student Name</dt>
+                    <dt className="text-xs font-medium text-red-700">
+                      {isInternIdRecord ? 'Intern Name' : 'Student Name'}
+                    </dt>
                     <dd className="mt-1 font-semibold text-slate-900">
                       {result.record.studentName}
                     </dd>
@@ -334,7 +416,7 @@ export function VerifyPage() {
               </section>
 
               <section className="rounded-2xl bg-slate-800 px-6 py-8 text-center text-white">
-                <p className="text-sm font-medium text-slate-300">Certificate ID</p>
+                <p className="text-sm font-medium text-slate-300">{recordIdLabel}</p>
                 <p className="mt-2 font-mono text-3xl sm:text-4xl font-bold tracking-wider tabular-nums">
                   {result.record.certificateId}
                 </p>
@@ -356,7 +438,7 @@ export function VerifyPage() {
 
                 <p className="mt-3 text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed">
                   {result.status === 'invalid_format'
-                    ? 'The Certificate ID in the URL is not in a valid format.'
+                    ? 'The lookup ID in the URL is not in a valid format.'
                     : `No registered certificate record matching "${result.normalizedId}" was found in the database.`}
                 </p>
               </section>

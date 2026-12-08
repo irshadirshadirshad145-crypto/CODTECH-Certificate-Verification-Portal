@@ -10,7 +10,12 @@
           "minLength": 3,
           "maxLength": 32,
           "pattern": "^[A-Z0-9_-]+$",
-          "description": "Unique uppercase certificate identifier matching the Firestore document ID (e.g. CT68242)."
+          "description": "Unique uppercase lookup identifier matching the Firestore document ID (e.g. CT68242, CT68248)."
+        },
+        "idLabel": {
+          "type": "string",
+          "enum": ["Certificate ID", "Intern ID"],
+          "description": "Exact identifier label as printed on the issued certificate (defaults to Certificate ID when omitted)."
         },
         "studentName": {
           "type": "string",

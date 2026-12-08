@@ -15,7 +15,7 @@ service cloud.firestore {
         id.matches('^[A-Z0-9_\\-]+$');
     }
 
-    // Public single-record certificate lookup by exact Certificate ID only.
+    // Public single-record certificate lookup by exact lookup ID only.
     // Bulk listing and all client-side writes are permanently denied.
     match /certificates/{certificateId} {
       allow get: if isValidCertId(certificateId);

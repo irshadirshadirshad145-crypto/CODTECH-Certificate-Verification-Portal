@@ -9,10 +9,16 @@ import {
 interface QrCodeCardProps {
   certificateId: string;
   studentName?: string;
+  idLabel?: string;
   compact?: boolean;
 }
 
-export function QrCodeCard({ certificateId, studentName, compact = false }: QrCodeCardProps) {
+export function QrCodeCard({
+  certificateId,
+  studentName,
+  idLabel = 'Certificate ID',
+  compact = false,
+}: QrCodeCardProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [qrError, setQrError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -49,7 +55,7 @@ export function QrCodeCard({ certificateId, studentName, compact = false }: QrCo
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      await downloadCertificateQrPng(certificateId, studentName);
+      await downloadCertificateQrPng(certificateId, studentName, idLabel);
     } finally {
       setDownloading(false);
     }
@@ -66,7 +72,7 @@ export function QrCodeCard({ certificateId, studentName, compact = false }: QrCo
           {qrDataUrl ? (
             <img
               src={qrDataUrl}
-              alt={`Verification QR code for Certificate ${certificateId}`}
+              alt={`Verification QR code for ${idLabel} ${certificateId}`}
               width={compact ? 164 : 184}
               height={compact ? 164 : 184}
               className="block rounded-md"

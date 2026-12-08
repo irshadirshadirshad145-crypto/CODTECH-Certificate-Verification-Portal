@@ -1,9 +1,11 @@
 import type { Timestamp } from 'firebase/firestore';
 
 export type VerificationStatus = 'VERIFIED' | 'REVOKED' | 'PENDING';
+export type IdentifierLabel = 'Certificate ID' | 'Intern ID';
 
 export interface CertificateRecord {
   certificateId: string;
+  idLabel?: IdentifierLabel;
   studentName: string;
   programType: string;
   courseName: string;

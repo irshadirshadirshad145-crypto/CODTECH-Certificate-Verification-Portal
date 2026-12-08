@@ -37,7 +37,8 @@ export async function generateQrDataUrl(certificateId: string, width = 320): Pro
  */
 export async function downloadCertificateQrPng(
   certificateId: string,
-  studentName?: string
+  studentName?: string,
+  idLabel = 'Certificate ID'
 ): Promise<void> {
   const normalized = normalizeCertificateId(certificateId);
   const url = getVerificationUrl(normalized);
@@ -99,10 +100,10 @@ export async function downloadCertificateQrPng(
   ctx.lineTo(canvasWidth - 80, 932);
   ctx.stroke();
 
-  // Certificate ID + optional Student Name footer
+  // Identifier + optional Student Name footer
   ctx.fillStyle = '#0F172A';
-  ctx.font = '700 32px "JetBrains Mono", monospace';
-  ctx.fillText(`ID: ${normalized}`, canvasWidth / 2, 982);
+  ctx.font = '700 30px "JetBrains Mono", monospace';
+  ctx.fillText(`${idLabel}: ${normalized}`, canvasWidth / 2, 982);
 
   if (studentName) {
     ctx.fillStyle = '#475569';

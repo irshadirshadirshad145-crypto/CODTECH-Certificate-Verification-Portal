@@ -15,6 +15,7 @@ export type VerificationLookupResult =
 function mapDocToCertificate(id: string, data: DocumentData): CertificateRecord {
   return {
     certificateId: typeof data.certificateId === 'string' ? data.certificateId : id,
+    idLabel: data.idLabel === 'Intern ID' ? 'Intern ID' : 'Certificate ID',
     studentName: String(data.studentName ?? ''),
     programType: String(data.programType ?? ''),
     courseName: String(data.courseName ?? ''),
